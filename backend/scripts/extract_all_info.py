@@ -1,7 +1,8 @@
+from pathlib import Path
 import json
 import yt_dlp
 
-download_path = ""
+download_path = str(Path.home() / "Desktop")
 vid = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 
 with yt_dlp.YoutubeDL({"quiet": True}) as ydl:

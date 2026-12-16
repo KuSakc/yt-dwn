@@ -1,18 +1,25 @@
-from os import chdir
-import yt_dlp as yt
-# from yt_dlp.YoutubeDL import _Params
+from pathlib import Path
+import yt_dlp
+
+download_path = str(Path.home() / "Desktop")
+vid = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 
 
-chdir("C:/Users/KasualKoder/Desktop")
-# parameters: _Params = {"quiet": True, "skip_download": True, "noplaylist": True}
-url = "https://www.youtube.com/watch?v=HqBbLC34p5E"
-# def fetch_info(url: str) -> dict:
-#     opts = {"quiet": True, "skip_download": True, "noplaylist": True}
-#     with yt.YoutubeDL({"quiet": True, "skip_download": True, "noplaylist": True}) as ydl:
-#         print(ydl.extract_info(url, download=False))
+def progress_hook(d):
+    if d["status"] == "downloading":
+        print(f"\r{d.get('_percent_str', '').strip()} at {d.get('_speed_str', '').strip()}", end="")
+    elif d["status"] == "finished":
+        print(f"\nDownloaded: {d['filename']}")
 
-# with  yt.YoutubeDL({"quiet": True, "skip_download": True, "noplaylist": True}) as ydl:
-#     print(ydl.extract_info(url, download=False))
 
-ydl = yt.YoutubeDL(params={"quiet": True, "skip_download": True, "noplaylist": True})  # pyright: ignore[arg-type]
-print(ydl.extract_info(url, download=False))
+ydl_opts = {
+    "format": "bestvideo[height<=1080]+bestaudio/best",  # -f
+    "paths": {"home": download_path},                    # -P (output folder)
+    "outtmpl": "%(title)s [%(id)s].%(ext)s",             # -o (filename template)
+    "merge_output_format": "mp4",                        # --merge-output-format
+    "noplaylist": True,                                  # --no-playlist
+    "progress_hooks": [progress_hook],                   # callbacks
+}
+
+with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+    ydl.download([vid])
