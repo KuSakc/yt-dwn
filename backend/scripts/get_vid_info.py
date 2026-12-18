@@ -15,3 +15,6 @@ print(info["uploader"])
 heights = sorted({f["height"] for f in info["formats"]
                   if f.get("height") and f.get("vcodec") != "none"})
 print(heights)  # e.g. [144, 240, 360, 720, 1080]
+
+languages = sorted({f["language"] for f in info["formats"] if f.get("language") and f.get("vcodec") == "none"})
+print(languages)
