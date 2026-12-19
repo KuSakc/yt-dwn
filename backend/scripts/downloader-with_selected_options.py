@@ -11,7 +11,7 @@ working_path = {"home": str(Path.home() / "Desktop"), "temp": str(Path.home() / 
 
 opts = {
     "ffmpeg_location": "C://Program Files//Ffmpeg//bin",
-    "format": f"bv*[height<={height}][ext=mp4]+ba[ext=m4a]/b[height<={height}][ext=mp4]",
+    "format": f"bv*[height<={height}]+ba[language^={lang}]/bv*[height<={height}]+ba/b",
     "merge_output_format": output_format,
     "paths": working_path,
     "outtmpl": "%(title)s [%(height)sp].%(ext)s",

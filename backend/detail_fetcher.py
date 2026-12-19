@@ -1,5 +1,4 @@
 from yt_dlp import YoutubeDL
-from pathlib import Path
 
 from models import Info
 
