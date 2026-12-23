@@ -1,15 +1,6 @@
-import click, json, time, requests
-from models import Info
-
-@click.command()
-@click.option("--info", required=True)
-def main(info):
-    info = Info.from_json(info)
-
-    print(json.dumps({
-        "id": id,
-        "dwn_speed":
-        }), flush=True)
-
+from models import options
+def download(url, opts):
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        ydl.download([url])
 if __name__ == "__main__":
     main()
