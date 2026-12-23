@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-
-from backend.configs import SETTINGS_DATA, SETTINGS_FILE
+from backend.configs import SETTINGS_DATA, SETTINGS_FILE, FFMPEG, DOWNLOADS_FOLDER
 
 
 @dataclass(slots=True, frozen=True)
@@ -24,10 +23,41 @@ class Info:
             heights = sorted({str(f["height"]) for f in d["formats"] if f.get("height") and f.get("vcodec") != "none"}),
             languages = sorted({f["language"] for f in d["formats"] if f.get("language") and f.get("vcodec") == "none"})
 
-def set_working_dir(path):
-    path = Path(path).resolve()
-    if not path.is_dir():
-        raise ValueError(f"Not a folder: {path}")
-    data = SETTINGS_DATA
-    data["working_dir"] = str(path)
-    SETTINGS_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
+@dataclass(slots=True, frozen=True)
+class options:
+    height: str = "1080"
+    lang: str
+    playlist: bool
+    fragments: int = 8
+    format: str
+    output_format: str # "mp4" for video and mp4a for audio
+    thumbnail: bool
+    path: str = DOWNLOADS_FOLDER
+    template: str
+
+    @classmethod
+    def provideDict(cls):
+        options_dict: dict
+        options_dict["ffmpeg_location"] = FFMPEG
+        options_dict["merge_output_format"] = output_format
+        options_dict["writethumbnail"] = thumbnail
+        options_dict["noplaylist"] = not playlist
+        options_dict["concurrent_fragment_downloads"] = fragments
+        options_dict["outtmpl"] = "%(title)s [%(height)sp].%(ext)s"
+
+
+        # options_dict[] =
+
+        if vid_aud:
+            options_dict["format"] = f"bv*[height<={height}]+ba[language^={lang}]/bv*[height<={height}]+ba/b"
+            options_dict["postprocessors"] =[
+                {"key": "FFmpegThumbnailsConvertor", "format": "jpg"},
+                {"key": "EmbedThumbnail"},]
+        else:
+            options_dict["format"] = "ba/b"
+            options_dict["postprocessors"]: [
+                    {"key": "FFmpegExtractAudio", "preferredcodec": "m4a"},
+                    {"key": "FFmpegMetadata"},
+                    {"key": "EmbedThumbnail"},
+                ]
+        return options_dict
