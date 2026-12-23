@@ -2,7 +2,6 @@ import click, json, time, requests
 from models import Info
 
 @click.command()
-@click.option("--id", required=True)
 @click.option("--info", required=True)
 def main(info):
     info = Info.from_json(info)
